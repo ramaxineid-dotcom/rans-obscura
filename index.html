@@ -1,0 +1,957 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f9ff">
+  <title>RansVelt Obscura — Web Source Protector</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/javascript-obfuscator@4.1.1/dist/index.browser.js"></script>
+
+  <style>
+    :root {
+      --primary: #318bd0;
+      --primary-dark: #2075b7;
+      --primary-light: #e9f4ff;
+      --bg: #f4f8fd;
+      --surface: #ffffff;
+      --border: #e3ebf4;
+      --text: #172b42;
+      --muted: #8293a7;
+      --success: #159b70;
+      --danger: #dc5555;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    button, select, textarea { font: inherit; }
+
+    button { cursor: pointer; }
+
+    .navbar {
+      height: 76px;
+      background: rgba(255,255,255,.94);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6%;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .brand-icon svg { width: 23px; height: 23px; }
+
+    .brand-name {
+      font: 700 19px 'Space Grotesk', sans-serif;
+      letter-spacing: -.6px;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .version {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 7px 12px;
+      border-radius: 20px;
+    }
+
+    .container {
+      width: min(1450px, 90%);
+      margin: 0 auto;
+      padding: 48px 0 60px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+      animation: appear .6s ease both;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      background: var(--primary-light);
+      padding: 8px 13px;
+      border-radius: 30px;
+    }
+
+    .hero h1 {
+      font: 700 clamp(28px, 4vw, 43px) 'Space Grotesk', sans-serif;
+      letter-spacing: -1.8px;
+      margin: 17px 0 9px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(280px, .85fr);
+      gap: 20px;
+      align-items: stretch;
+      animation: appear .7s ease both;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 5px 24px rgba(34, 81, 125, .035);
+      min-width: 0;
+    }
+
+    .panel-head {
+      padding: 19px 21px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .panel-title svg {
+      width: 18px;
+      height: 18px;
+      color: var(--primary);
+    }
+
+    .panel-body { padding: 20px; }
+
+    .editor-wrap {
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .editor-top {
+      height: 38px;
+      padding: 0 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .dots { display: flex; gap: 5px; }
+    .dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cbd8e6;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 390px;
+      padding: 17px;
+      resize: vertical;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #334d68;
+      font: 12px/1.8 'JetBrains Mono', monospace;
+      tab-size: 2;
+    }
+
+    textarea::placeholder { color: #a9b9c9; }
+
+    .editor-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .file-info {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: white;
+      color: #587087;
+      border-radius: 9px;
+      padding: 10px 13px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: .2s ease;
+    }
+
+    .btn:hover {
+      border-color: #a9cfee;
+      background: #f5faff;
+      transform: translateY(-1px);
+    }
+
+    .btn svg { width: 15px; height: 15px; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .settings-body {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 9px;
+    }
+
+    .select-wrap { position: relative; }
+
+    select {
+      width: 100%;
+      padding: 12px 13px;
+      appearance: none;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      outline: 0;
+      background: #fbfdff;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .select-wrap svg {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      pointer-events: none;
+      color: var(--muted);
+    }
+
+    .level-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .level-option {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: .2s;
+    }
+
+    .level-option:has(input:checked) {
+      border-color: #78b8e9;
+      background: #f3f9ff;
+    }
+
+    .level-option input {
+      accent-color: var(--primary);
+      margin-top: 3px;
+    }
+
+    .level-option strong {
+      font-size: 11px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .level-option small {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.6;
+      display: block;
+    }
+
+    .info-box {
+      background: #f3f8fd;
+      border: 1px solid #e4eef8;
+      border-radius: 10px;
+      padding: 13px;
+      color: #69829b;
+      font-size: 10px;
+      line-height: 1.8;
+    }
+
+    .info-box strong { color: #426989; }
+
+    .protect-btn {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      background: var(--primary);
+      color: white;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: .2s;
+    }
+
+    .protect-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 7px 16px rgba(49,139,208,.2);
+    }
+
+    .protect-btn:disabled {
+      opacity: .6;
+      cursor: wait;
+      transform: none;
+    }
+
+    .protect-btn svg { width: 17px; height: 17px; }
+
+    .output-panel {
+      margin-top: 22px;
+      animation: appear .8s ease both;
+    }
+
+    .output-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: #c4d2e0;
+      border-radius: 50%;
+    }
+
+    .status-dot.active { background: var(--success); }
+
+    .output-area {
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+
+    .output-area textarea {
+      min-height: 240px;
+      color: #2b638e;
+    }
+
+    .output-footer {
+      padding: 13px 15px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .output-footer small {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .footer {
+      text-align: center;
+      padding-top: 35px;
+      color: #9aabba;
+      font-size: 10px;
+    }
+
+    .footer strong { color: #64839f; }
+
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      left: 50%;
+      transform: translate(-50%, 20px);
+      background: #18344d;
+      color: white;
+      border-radius: 9px;
+      padding: 12px 18px;
+      font-size: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s;
+      z-index: 20;
+      box-shadow: 0 8px 30px rgba(0,0,0,.15);
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media(max-width: 850px) {
+      .workspace { grid-template-columns: 1fr; }
+      .container { width: 92%; padding-top: 35px; }
+      textarea { min-height: 330px; }
+    }
+
+    @media(max-width: 500px) {
+      .navbar { padding: 0 4%; height: 66px; }
+      .brand-name { font-size: 16px; }
+      .version { font-size: 9px; }
+      .panel-head { padding: 16px; }
+      .panel-body { padding: 14px; }
+      .hero h1 { letter-spacing: -1px; }
+      .editor-actions { align-items: flex-start; }
+      .button-group { width: 100%; }
+      .button-group .btn { flex: 1; }
+      .output-footer .button-group { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">RansVelt Obscura</div>
+        <div class="brand-sub">Advanced Web Source Protector</div>
+      </div>
+    </div>
+    <div class="version">VERSION 1.0</div>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <div class="hero-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5l-8-3z"/>
+        </svg>
+        SOURCE CODE PROTECTION
+      </div>
+      <h1>Protect your code. Keep it yours.</h1>
+      <p>Lindungi struktur HTML, CSS, dan JavaScript website dalam satu file HTML.</p>
+    </section>
+
+    <section class="workspace">
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="m8 17-5-5 5-5M16 7l5 5-5 5M14 4l-4 16"/>
+            </svg>
+            Source Code
+          </div>
+          <span class="file-info">HTML / HTM</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="editor-wrap">
+            <div class="editor-top">
+              <div class="dots"><span></span><span></span><span></span></div>
+              <span id="sourceName">untitled.html</span>
+            </div>
+            <textarea id="sourceCode" spellcheck="false" placeholder="Paste seluruh kode HTML website kamu di sini..."></textarea>
+          </div>
+
+          <div class="editor-actions">
+            <div class="file-info" id="sourceInfo">0 characters</div>
+            <div class="button-group">
+              <input type="file" id="fileInput" accept=".html,.htm,text/html" hidden>
+              <button class="btn" id="uploadBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/>
+                </svg>
+                Upload HTML
+              </button>
+              <button class="btn" id="clearBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6"/>
+                </svg>
+                Clear
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.2l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1h-.2a1.7 1.7 0 0 0-1.5 1l-.1.2H5.7L4 17.2l.1-.2a1.7 1.7 0 0 0 .2-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5v-.2a1.7 1.7 0 0 0-1-1.5L4 8.2l1.7-2.9.2.1a1.7 1.7 0 0 0 1.8-.2l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1h.2a1.7 1.7 0 0 0 1.5-1l.1-.2h3.4l1.7 2.9-.1.2a1.7 1.7 0 0 0-.2 1.8l.1.2v3.4z"/>
+            </svg>
+            Protection Settings
+          </div>
+        </div>
+
+        <div class="panel-body settings-body">
+
+          <div>
+            <label class="field-label" for="protectionLevel">Protection Level</label>
+            <div class="level-list">
+              <label class="level-option">
+                <input type="radio" name="level" value="basic">
+                <span>
+                  <strong>Basic Protection</strong>
+                  <small>Encoding source dan obfuscation ringan.</small>
+                </span>
+              </label>
+
+              <label class="level-option">
+                <input type="radio" name="level" value="high" checked>
+                <span>
+                  <strong>High Protection</strong>
+                  <small>Obfuscation lebih kuat dengan pengacakan identifier.</small>
+                </span>
+              </label>
+
+              <label class="level-option">
+                <input type="radio" name="level" value="maximum">
+                <span>
+                  <strong>Maximum Protection</strong>
+                  <small>Pengaturan obfuscation lebih intensif.</small>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="outputName">Output File Name</label>
+            <input id="outputName" type="text" value="protected-website.html"
+              style="width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;outline:0;font-size:12px;color:var(--text);background:#fbfdff;">
+          </div>
+
+          <button class="protect-btn" id="protectBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            Protect Website
+          </button>
+
+          <div class="file-info" id="processInfo" style="text-align:center;line-height:1.7;">
+            Siap memproses source code.
+          </div>
+        </div>
+      </aside>
+
+    </section>
+
+    <section class="panel output-panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6M8 13h8M8 17h8"/>
+          </svg>
+          Protected Output
+        </div>
+        <div class="output-status">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="outputStatus">Belum ada output</span>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="output-area">
+          <div class="editor-top">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span>protected-output.html</span>
+          </div>
+          <textarea id="outputCode" spellcheck="false" readonly placeholder="Hasil proteksi akan muncul di sini..."></textarea>
+          <div class="output-footer">
+            <small id="outputInfo">Output belum dibuat.</small>
+            <div class="button-group">
+              <button class="btn" id="copyBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="8" y="8" width="13" height="13" rx="2"/>
+                  <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+                </svg>
+                Copy Code
+              </button>
+              <button class="btn btn-primary" id="downloadBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>
+                </svg>
+                Download HTML
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <strong>RansVelt Obscura</strong> — Advanced Web Source Protector<br>
+      © RansVelt ID
+    </footer>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    const sourceCode = $('sourceCode');
+    const outputCode = $('outputCode');
+    const protectBtn = $('protectBtn');
+
+    let generated = false;
+
+    function toast(message) {
+      const el = $('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function updateSourceInfo() {
+      $('sourceInfo').textContent =
+        sourceCode.value.length.toLocaleString('id-ID') + ' characters';
+    }
+
+    sourceCode.addEventListener('input', updateSourceInfo);
+
+    $('uploadBtn').addEventListener('click', () => $('fileInput').click());
+
+    $('fileInput').addEventListener('change', async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!/\.(html|htm)$/i.test(file.name)) {
+        toast('Pilih file HTML atau HTM.');
+        event.target.value = '';
+        return;
+      }
+
+      try {
+        sourceCode.value = await file.text();
+        $('sourceName').textContent = file.name;
+        updateSourceInfo();
+        toast('File berhasil dimuat.');
+      } catch {
+        toast('Gagal membaca file.');
+      }
+
+      event.target.value = '';
+    });
+
+    $('clearBtn').addEventListener('click', () => {
+      sourceCode.value = '';
+      $('sourceName').textContent = 'untitled.html';
+      updateSourceInfo();
+      toast('Editor berhasil dibersihkan.');
+    });
+
+    function encodeBase64(text) {
+      const bytes = new TextEncoder().encode(text);
+      let binary = '';
+      const chunkSize = 0x8000;
+
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+      }
+
+      return btoa(binary);
+    }
+
+    function getObfuscationOptions(level) {
+      const common = {
+        target: 'browser',
+        compact: true,
+        stringArray: true,
+        stringArrayEncoding: ['base64'],
+        stringArrayThreshold: 0.75,
+        renameGlobals: false,
+        selfDefending: false,
+        disableConsoleOutput: false
+      };
+
+      if (level === 'basic') {
+        return {
+          ...common,
+          controlFlowFlattening: false,
+          deadCodeInjection: false,
+          identifierNamesGenerator: 'hexadecimal'
+        };
+      }
+
+      if (level === 'maximum') {
+        return {
+          ...common,
+          controlFlowFlattening: true,
+          controlFlowFlatteningThreshold: 0.75,
+          deadCodeInjection: true,
+          deadCodeInjectionThreshold: 0.25,
+          identifierNamesGenerator: 'hexadecimal',
+          numbersToExpressions: true,
+          splitStrings: true,
+          splitStringsChunkLength: 5,
+          stringArrayThreshold: 1
+        };
+      }
+
+      return {
+        ...common,
+        controlFlowFlattening: true,
+        controlFlowFlatteningThreshold: 0.45,
+        deadCodeInjection: false,
+        identifierNamesGenerator: 'hexadecimal',
+        numbersToExpressions: true
+      };
+    }
+
+    function createLoader(payload) {
+      return `
+(function(){
+  var p=document.getElementById("rv-payload");
+  if(!p) return;
+  var b=atob(p.textContent.trim());
+  var a=new Uint8Array(b.length);
+  for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i);
+  var d=new TextDecoder("utf-8").decode(a);
+  document.open();
+  document.write(d);
+  document.close();
+})();`;
+    }
+
+    function buildProtectedDocument(source, level) {
+      if (!window.JavaScriptObfuscator) {
+        throw new Error('Library obfuscator belum berhasil dimuat. Periksa koneksi internet.');
+      }
+
+      const parsed = new DOMParser().parseFromString(source, 'text/html');
+      if (!parsed.documentElement) {
+        throw new Error('Dokumen HTML tidak valid.');
+      }
+
+      // Gunakan source asli sebagai payload agar tidak diserialisasi ulang.
+      const payload = encodeBase64(source);
+
+      const loader = createLoader(payload);
+      const obfuscated = JavaScriptObfuscator.obfuscate(
+        loader,
+        getObfuscationOptions(level)
+      ).getObfuscatedCode();
+
+      const safeLoader = obfuscated.replace(/<\/script/gi, '<\\/script');
+
+      return [
+        '<!DOCTYPE html>',
+        '<!-- ENCRYPTED BY RansVelt Obscura | © RansVelt Project AI-->',
+        '<html lang="en">',
+        '<head>',
+        '<meta charset="UTF-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+        '<title>Protected Website</title>',
+        '</head>',
+        '<body>',
+        '<script type="application/octet-stream" id="rv-payload">',
+        payload,
+        '<\/script>',
+        '<script>',
+        safeLoader,
+        '<\/script>',
+        '</body>',
+        '</html>'
+      ].join('\n');
+    }
+
+    protectBtn.addEventListener('click', async () => {
+      const source = sourceCode.value;
+
+      if (!source.trim()) {
+        toast('Masukkan source HTML terlebih dahulu.');
+        sourceCode.focus();
+        return;
+      }
+
+      const level = document.querySelector('input[name="level"]:checked').value;
+
+      protectBtn.disabled = true;
+      protectBtn.textContent = 'Processing...';
+      $('processInfo').textContent = 'Sedang memproses source code...';
+
+      try {
+        // Beri kesempatan browser memperbarui tampilan sebelum proses.
+        await new Promise(resolve => setTimeout(resolve, 50));
+
+        const result = buildProtectedDocument(source, level);
+
+        outputCode.value = result;
+        generated = true;
+
+        $('statusDot').classList.add('active');
+        $('outputStatus').textContent = 'Protection completed';
+        $('outputInfo').textContent =
+          result.length.toLocaleString('id-ID') + ' characters · ' +
+          level.toUpperCase() + ' protection';
+
+        $('processInfo').textContent = 'Source code berhasil diproteksi.';
+        toast('Website berhasil diproteksi.');
+      } catch (error) {
+        console.error(error);
+        $('processInfo').textContent = error.message;
+        toast(error.message || 'Terjadi kesalahan.');
+      } finally {
+        protectBtn.disabled = false;
+        protectBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          Protect Website`;
+      }
+    });
+
+    $('copyBtn').addEventListener('click', async () => {
+      if (!generated || !outputCode.value) {
+        toast('Buat output proteksi terlebih dahulu.');
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(outputCode.value);
+        toast('Output berhasil disalin.');
+      } catch {
+        outputCode.select();
+        document.execCommand('copy');
+        toast('Silakan periksa hasil salinan.');
+      }
+    });
+
+    $('downloadBtn').addEventListener('click', () => {
+      if (!generated || !outputCode.value) {
+        toast('Buat output proteksi terlebih dahulu.');
+        return;
+      }
+
+      let filename = $('outputName').value.trim() || 'protected-website.html';
+      filename = filename.replace(/[\\/:*?"<>|]/g, '-');
+
+      if (!/\.html?$/i.test(filename)) filename += '.html';
+
+      const blob = new Blob([outputCode.value], {
+        type: 'text/html;charset=utf-8'
+      });
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('File HTML berhasil diunduh.');
+    });
+
+    updateSourceInfo();
+  </script>
+
+</body>
+</html>
